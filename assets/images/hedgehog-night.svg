@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <radialGradient id="lampGlow" cx="50%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#FFE4A3" stop-opacity="0.88"/>
+      <stop offset="45%" stop-color="#F26B3A" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#222536" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- 夜色背景 -->
+  <rect width="800" height="500" fill="#222536"/>
+  <rect width="800" height="500" fill="url(#lampGlow)"/>
+  <!-- 星星 -->
+  <circle cx="110" cy="82" r="2.5" fill="#FAF7F2" opacity="0.7"/>
+  <circle cx="195" cy="54" r="2" fill="#FAF7F2" opacity="0.5"/>
+  <circle cx="620" cy="70" r="3" fill="#FFE4A3" opacity="0.8"/>
+  <circle cx="710" cy="120" r="2" fill="#FAF7F2" opacity="0.6"/>
+  <!-- 路灯杆与灯罩 -->
+  <rect x="394" y="95" width="12" height="275" fill="#3B3F54"/>
+  <path d="M350 96 Q400 58 450 96 Z" fill="#4A4E69"/>
+  <ellipse cx="400" cy="100" rx="22" ry="12" fill="#FFF3C4"/>
+  <!-- 地面与台阶 -->
+  <rect x="0" y="365" width="800" height="135" fill="#33364A"/>
+  <rect x="120" y="348" width="560" height="24" rx="4" fill="#474B63"/>
+  <rect x="160" y="372" width="480" height="18" rx="3" fill="#3D4157"/>
+  <!-- 灌木丛 -->
+  <circle cx="110" cy="340" r="46" fill="#2E6F67"/>
+  <circle cx="155" cy="348" r="38" fill="#3BA99C" opacity="0.85"/>
+  <circle cx="685" cy="345" r="44" fill="#2E6F67"/>
+  <circle cx="645" cy="352" r="34" fill="#3BA99C" opacity="0.85"/>
+  <!-- 硬纸板“刺猬专列” -->
+  <polygon points="270,382 470,374 492,398 286,408" fill="#D9B382" stroke="#9C7A50" stroke-width="3"/>
+  <text x="330" y="397" font-family="sans-serif" font-size="14" fill="#6E4F2A" transform="rotate(-2 330 397)">刺猬专列 →</text>
+  <!-- 小刺猬 -->
+  <g transform="translate(360,318)">
+    <!-- 刺 -->
+    <path d="M12 42 L0 30 L18 28 L12 12 L30 20 L34 2 L48 16 L60 2 L68 18 L86 10 L82 28 L98 32 L86 44 Z" fill="#6E523E"/>
+    <ellipse cx="52" cy="40" rx="40" ry="24" fill="#8C6D56"/>
+    <!-- 脸部 -->
+    <path d="M62 28 C82 26, 98 38, 98 48 C98 56, 80 60, 62 56 Z" fill="#F3DEC9"/>
+    <circle cx="80" cy="41" r="3.5" fill="#2C2A29"/>
+    <circle cx="96" cy="46" r="4" fill="#2C2A29"/>
+    <circle cx="74" cy="48" r="4.5" fill="#F26B3A" opacity="0.45"/>
+    <!-- 对话小气泡 -->
+    <rect x="88" y="-24" width="174" height="34" rx="16" fill="#FAF7F2"/>
+    <polygon points="98,10 90,22 108,10" fill="#FAF7F2"/>
+    <text x="175" y="-2" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#2C2A29">你别过来，我超凶的。</text>
+  </g>
+</svg>

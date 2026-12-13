@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dylan · Retro OS 98</title>
+  <meta name="description" content="Dylan 的千禧复古桌面风个人博客，记录生活日常与碎碎念。" />
+  <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body class="is-cover-route">
+  <!-- 顶部系统安装式分格蓝色阅读进度条（仅长故事详情页激活） -->
+  <div id="reading-progress" class="reading-progress" aria-hidden="true">
+    <div id="reading-progress-bar" class="reading-progress-bar"></div>
+  </div>
+
+  <!-- 独立封面首页（#/` 时全屏仅展示此总览入口，隐藏桌面图标/任务栏/菜单与文章列表） -->
+  <section id="cover-landing" class="cover-landing" aria-label="Dylan 封面总览">
+    <div class="win98-window cover-card">
+      <div class="win98-titlebar">
+        <div class="win98-title-left">
+          <img src="./assets/images/favicon.svg" alt="" class="win98-title-icon" width="16" height="16" />
+          <span class="win98-title-text">Dylan · Welcome</span>
+        </div>
+      </div>
+      <div class="cover-body">
+        <div class="cover-avatar-frame">
+          <img id="cover-avatar" src="./assets/images/avatar.svg" alt="Dylan" class="cover-avatar" width="96" height="96" />
+        </div>
+        <h1 id="cover-name" class="cover-name">Dylan</h1>
+        <p id="cover-intro" class="cover-intro">记录生活里的日常碎片与小确幸</p>
+        <div class="cover-actions">
+          <a href="#/blog" id="cover-enter-btn" class="win98-btn win98-btn--primary cover-enter-btn">进入博客 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 桌面工作区 -->
+  <div id="desktop-shell" class="desktop-shell">
+    <!-- 桌面快捷方式图标栏 -->
+    <aside class="desktop-icons" aria-label="桌面快捷方式">
+      <a href="#/blog" class="desktop-icon" data-route="blog">
+        <span class="pixel-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+            <rect x="3" y="4" width="26" height="24" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2"/>
+            <rect x="3" y="4" width="26" height="6" fill="#0A246A"/>
+            <rect x="6" y="13" width="10" height="10" fill="#A6CAF0" stroke="#1A1A1A" stroke-width="1.5"/>
+            <rect x="19" y="13" width="7" height="2" fill="#1A1A1A"/>
+            <rect x="19" y="17" width="7" height="2" fill="#555555"/>
+            <rect x="19" y="21" width="5" height="2" fill="#555555"/>
+          </svg>
+        </span>
+        <span class="desktop-icon-label">Blog主页</span>
+      </a>
+
+      <a href="#/stories" class="desktop-icon" data-route="stories">
+        <span class="pixel-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+            <polygon points="3,8 13,8 15,11 29,11 29,27 3,27" fill="#FFCC33" stroke="#1A1A1A" stroke-width="2"/>
+            <rect x="4" y="12" width="24" height="14" fill="#FFE680"/>
+          </svg>
+        </span>
+        <span class="desktop-icon-label">我的故事</span>
+      </a>
+
+      <a href="#/moments" class="desktop-icon" data-route="moments">
+        <span class="pixel-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+            <rect x="6" y="3" width="20" height="26" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2"/>
+            <rect x="6" y="3" width="20" height="5" fill="#0A246A"/>
+            <rect x="10" y="12" width="12" height="2" fill="#1A1A1A"/>
+            <rect x="10" y="17" width="12" height="2" fill="#555555"/>
+            <rect x="10" y="22" width="8" height="2" fill="#555555"/>
+          </svg>
+        </span>
+        <span class="desktop-icon-label">碎碎念.txt</span>
+      </a>
+
+      <a href="#/tags" class="desktop-icon" data-route="tags">
+        <span class="pixel-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+            <polygon points="4,6 17,6 28,17 17,28 4,17" fill="#FFFFCC" stroke="#1A1A1A" stroke-width="2"/>
+            <rect x="9" y="11" width="4" height="4" fill="#0A246A"/>
+          </svg>
+        </span>
+        <span class="desktop-icon-label">标签目录</span>
+      </a>
+
+      <a href="#/about" class="desktop-icon" data-route="about">
+        <span class="pixel-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+            <rect x="4" y="4" width="24" height="24" fill="#D4D0C8" stroke="#1A1A1A" stroke-width="2"/>
+            <rect x="6" y="6" width="20" height="5" fill="#0A246A"/>
+            <rect x="14" y="14" width="4" height="3" fill="#000080"/>
+            <rect x="14" y="19" width="4" height="6" fill="#000080"/>
+          </svg>
+        </span>
+        <span class="desktop-icon-label">关于我.exe</span>
+      </a>
+
+      <a href="#/" class="desktop-icon" data-route="cover">
+        <span class="pixel-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
+            <rect x="2" y="4" width="28" height="22" fill="#D4D0C8" stroke="#1A1A1A" stroke-width="2"/>
+            <rect x="5" y="7" width="22" height="14" fill="#008080"/>
+            <rect x="7" y="9" width="12" height="3" fill="#FFFFCC"/>
+            <rect x="11" y="26" width="10" height="3" fill="#808080"/>
+            <rect x="8" y="29" width="16" height="2" fill="#404040"/>
+          </svg>
+        </span>
+        <span class="desktop-icon-label">返回封面</span>
+      </a>
+    </aside>
+
+    <!-- 主复古系统窗口 -->
+    <div id="os-workspace" class="os-workspace">
+      <section id="main-os-window" class="win98-window main-os-window" aria-label="博客主窗口">
+        <!-- 窗口标题栏 -->
+        <div id="main-titlebar" class="win98-titlebar">
+          <div class="win98-title-left">
+            <img src="./assets/images/favicon.svg" alt="" class="win98-title-icon" width="16" height="16" />
+            <span id="window-title-text" class="win98-title-text">Dylan - 个人主页</span>
+          </div>
+          <div class="win98-title-controls">
+            <button
+              id="btn-minimize"
+              type="button"
+              class="win98-ctrl-btn"
+              title="最小化到任务栏"
+              aria-label="最小化窗口"
+            >_</button>
+            <button
+              id="btn-maximize"
+              type="button"
+              class="win98-ctrl-btn"
+              title="最大化窗口"
+              aria-label="最大化或还原窗口"
+              aria-pressed="false"
+            >□</button>
+            <button
+              id="btn-close"
+              type="button"
+              class="win98-ctrl-btn win98-ctrl-close"
+              title="关闭窗口"
+              aria-label="关闭窗口"
+            >×</button>
+          </div>
+        </div>
+
+        <!-- 经典菜单栏 -->
+        <div class="win98-menubar" role="navigation" aria-label="窗口菜单">
+          <a href="#/blog" class="menu-item" data-route="blog"><u>B</u>log(B)</a>
+          <a href="#/stories" class="menu-item" data-route="stories">长<u>故</u>事(S)</a>
+          <a href="#/moments" class="menu-item" data-route="moments"><u>碎</u>碎念(M)</a>
+          <a href="#/tags" class="menu-item" data-route="tags"><u>标</u>签(T)</a>
+          <a href="#/about" class="menu-item" data-route="about"><u>关</u>于(A)</a>
+          <a href="#/" class="menu-item" data-route="cover"><u>封</u>面(H)</a>
+        </div>
+
+        <!-- 浏览器地址栏 -->
+        <div class="win98-addressbar">
+          <span class="address-label">地址(<u>D</u>)</span>
+          <div id="os-address-text" class="address-input mono">C:\Dylan\blog\index.html</div>
+          <a href="#/blog" class="win98-btn address-go-btn">Blog 主页</a>
+        </div>
+
+        <!-- 窗口主内容区 -->
+        <main id="app-main" class="win98-body" tabindex="-1">
+          <div class="loading-paper">正在读取 C:\Dylan\content.json ……</div>
+        </main>
+
+        <!-- 窗口底部状态栏 -->
+        <footer class="win98-statusbar">
+          <div id="status-bar-msg" class="status-cell status-cell--main">就绪</div>
+          <div class="status-cell">Dylan</div>
+          <div class="status-cell">Retro OS 98</div>
+        </footer>
+      </section>
+    </div>
+  </div>
+
+  <!-- 开始菜单弹窗 -->
+  <div id="start-menu" class="start-menu" hidden role="menu" aria-label="开始菜单">
+    <div class="start-sidebar" aria-hidden="true">
+      <span class="start-sidebar-text">Dylan OS 98</span>
+    </div>
+    <div class="start-list">
+      <a href="#/blog" class="start-item" role="menuitem">📰 Blog 主页</a>
+      <a href="#/stories" class="start-item" role="menuitem">📂 我的故事</a>
+      <a href="#/moments" class="start-item" role="menuitem">📝 碎碎念.txt</a>
+      <a href="#/tags" class="start-item" role="menuitem">🏷️ 标签目录</a>
+      <a href="#/about" class="start-item" role="menuitem">ℹ️ 关于我.exe</a>
+      <div class="start-divider"></div>
+      <a href="#/" class="start-item" role="menuitem">🖥️ 返回封面页</a>
+      <button type="button" id="start-theme-btn" class="start-item start-item-btn" role="menuitem">🌙 切换夜间护眼桌面</button>
+    </div>
+  </div>
+
+  <!-- 底部固定任务栏 -->
+  <div class="win98-taskbar" role="region" aria-label="系统任务栏">
+    <button
+      id="start-button"
+      type="button"
+      class="start-button"
+      aria-expanded="false"
+      aria-controls="start-menu"
+    >
+      <span class="start-flag" aria-hidden="true">
+        <span class="flag-tl"></span><span class="flag-tr"></span>
+        <span class="flag-bl"></span><span class="flag-br"></span>
+      </span>
+      <span>开始</span>
+    </button>
+
+    <div class="taskbar-divider" aria-hidden="true"></div>
+
+    <div class="taskbar-tasks" aria-label="当前窗口">
+      <button
+        id="taskbar-active-tab"
+        type="button"
+        class="taskbar-tab is-active"
+        title="点击最小化或还原主窗口"
+        aria-pressed="true"
+      >
+        <img src="./assets/images/favicon.svg" alt="" width="14" height="14" />
+        <span id="taskbar-tab-label" class="taskbar-tab-label">Dylan 主页</span>
+      </button>
+    </div>
+
+    <div class="taskbar-tray">
+      <button
+        id="theme-toggle"
+        class="tray-theme-btn"
+        type="button"
+        aria-label="切换经典蓝绿或夜间护眼桌面"
+        title="切换经典蓝绿 / 夜间护眼桌面"
+      >
+        <span class="theme-icon" aria-hidden="true">🌙</span>
+        <span class="theme-label">夜间</span>
+      </button>
+      <span id="tray-clock" class="tray-clock mono" aria-label="当前时间">--:--</span>
+    </div>
+  </div>
+
+  <!-- 桌面框选虚线矩形与 Win98 右键菜单 -->
+  <div id="desktop-selection-box" class="desktop-selection-box" hidden aria-hidden="true"></div>
+  <div id="win98-context-menu" class="win98-context-menu" hidden role="menu" aria-label="桌面右键菜单"></div>
+
+  <!-- 复古「图片查看器.exe」灯箱 -->
+  <div
+    id="lightbox-modal"
+    class="lightbox-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-caption"
+    hidden
+  >
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="win98-window lightbox-window">
+      <div class="win98-titlebar">
+        <div class="win98-title-left">
+          <span class="win98-title-text">🖼️ 图片查看器.exe</span>
+        </div>
+        <div class="win98-title-controls">
+          <button
+            type="button"
+            class="win98-ctrl-btn win98-ctrl-close"
+            data-lightbox-close
+            aria-label="关闭图片查看器"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <div class="lightbox-img-sunken">
+          <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+        </div>
+        <div class="lightbox-footer">
+          <p id="lightbox-caption" class="lightbox-caption mono"></p>
+          <button type="button" class="win98-btn" data-lightbox-close>关闭 (ESC)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/js/app.js" defer></script>
+</body>
+</html>
