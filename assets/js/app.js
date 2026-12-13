@@ -887,14 +887,17 @@
     });
   }
 
-  function renderRoute() {
+  function renderRoute(options) {
     if (!state.data) return;
+    const preserveWindowState = Boolean(options && options.preserveWindowState === true);
     closeStartMenu();
-    if (state.isClosed) {
-      setWindowClosed(false);
-    }
-    if (state.isMinimized) {
-      setWindowMinimized(false);
+    if (!preserveWindowState) {
+      if (state.isClosed) {
+        setWindowClosed(false);
+      }
+      if (state.isMinimized) {
+        setWindowMinimized(false);
+      }
     }
 
     const rawHash = window.location.hash || "#/";
@@ -1030,17 +1033,28 @@
     els.contextMenu.innerHTML = "";
   }
 
+  function triggerDesktopIconBlink() {
+    const iconsWrap = document.querySelector(".desktop-icons");
+    if (!iconsWrap) return;
+    iconsWrap.classList.remove("is-desktop-refreshing");
+    void iconsWrap.offsetWidth;
+    iconsWrap.classList.add("is-desktop-refreshing");
+    window.setTimeout(function () {
+      iconsWrap.classList.remove("is-desktop-refreshing");
+    }, 240);
+  }
+
   async function refreshDesktopData() {
+    triggerDesktopIconBlink();
     try {
-      const response = await fetch("./data/content.json", { cache: "no-store" });
+      const response = await fetch("./data/content.json?t=" + Date.now(), { cache: "no-store" });
       if (response.ok) {
         state.data = await response.json();
-        renderRoute();
-        syncRemoteHahaCounts();
+        renderRoute({ preserveWindowState: true });
         if (els.statusMsg) els.statusMsg.textContent = "桌面已刷新";
       }
     } catch (_) {
-      renderRoute();
+      renderRoute({ preserveWindowState: true });
     }
   }
 

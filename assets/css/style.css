@@ -1602,6 +1602,22 @@ body:not(.is-cover-route) #cover-landing {
   color: var(--text-muted);
 }
 
+.desktop-icons.is-desktop-refreshing .desktop-icon {
+  animation: desktopIconRefresh 0.22s steps(2, end);
+}
+
+@keyframes desktopIconRefresh {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 /* 响应式适配（桌面 1280px+ 与手机 375px-390px 无横向滚动条） */
 @media (max-width: 860px) {
   .desktop-shell {
