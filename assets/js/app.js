@@ -5,7 +5,6 @@
     THEME: "shiguang_theme_v1",
     HAHA_BONUS: "shiguang_haha_counts_v1",
     HAHA_POPPED: "shiguang_haha_popped_v1",
-    LOCAL_DRAFTS: "shiguang_local_drafts_v1",
     ICON_POSITIONS: "dylan_icon_positions_v1"
   };
 
@@ -81,20 +80,30 @@
     }
   }
 
-  function getLocalDrafts() {
-    return readStorageJson(STORAGE_KEYS.LOCAL_DRAFTS, { stories: [], moments: [] });
-  }
-
   function getMergedStories() {
-    const base = (state.data && state.data.stories) || [];
-    const drafts = getLocalDrafts().stories || [];
-    return drafts.concat(base);
+    return (state.data && state.data.stories) || [];
   }
 
   function getMergedMoments() {
-    const base = (state.data && state.data.moments) || [];
-    const drafts = getLocalDrafts().moments || [];
-    return drafts.concat(base);
+    return (state.data && state.data.moments) || [];
+  }
+
+  function normalizeParagraphs(story) {
+    if (Array.isArray(story.paragraphs)) {
+      return story.paragraphs.filter(Boolean);
+    }
+    if (typeof story.paragraphs === "string") {
+      return story.paragraphs.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean);
+    }
+    return [];
+  }
+
+  function getStoryExcerpt(story) {
+    if (story.excerpt && String(story.excerpt).trim()) {
+      return String(story.excerpt).trim();
+    }
+    const first = normalizeParagraphs(story)[0] || "";
+    return first.length > 72 ? first.slice(0, 72) + "……" : first;
   }
 
   function getHahaCount(id, initialCount) {
@@ -245,36 +254,25 @@
     );
   }
 
-  function renderDraftBannerIfAny() {
-    const drafts = getLocalDrafts();
-    const total = (drafts.stories || []).length + (drafts.moments || []).length;
-    if (!total) return "";
-    return (
-      '<div class="draft-banner">' +
-      '<span>📝 当前包含 <strong>' + total + '</strong> 条浏览器本地试看草稿（刷新不丢失，尚未写入仓库）。</span>' +
-      '<button type="button" class="win98-btn" data-clear-drafts>清空本地试看</button>' +
-      "</div>"
-    );
-  }
-
   function renderStoryCard(story, index) {
+    const storyId = story.id || ("story-" + index);
     const code = "STORY_" + String(index + 1).padStart(2, "0") + ".TXT";
     return (
       '<article class="retro-card">' +
       '<div class="story-meta mono">' +
       '<span class="meta-pill">' + code + "</span>" +
-      "<span>" + escapeHtml(story.date) + "</span>" +
+      "<span>" + escapeHtml(story.date || "") + "</span>" +
       "<span>·</span>" +
       "<span>" + escapeHtml(story.readTime || "2 分钟阅读") + "</span>" +
       "</div>" +
-      '<h3 class="story-title"><a href="#/story/' + encodeURIComponent(story.id) + '">' + escapeHtml(story.title) + "</a></h3>" +
+      '<h3 class="story-title"><a href="#/story/' + encodeURIComponent(storyId) + '">' + escapeHtml(story.title) + "</a></h3>" +
       renderPolaroid(story.cover) +
-      '<p class="story-excerpt">' + escapeHtml(story.excerpt) + "</p>" +
+      '<p class="story-excerpt">' + escapeHtml(getStoryExcerpt(story)) + "</p>" +
       '<div class="card-footer">' +
       '<div class="tag-list">' + renderTagChips(story.tags) + "</div>" +
       '<div class="action-row">' +
-      renderHahaButton(story.id, story.initialHaha) +
-      '<a href="#/story/' + encodeURIComponent(story.id) + '" class="win98-btn win98-btn--primary">打开故事 →</a>' +
+      renderHahaButton(storyId, story.initialHaha) +
+      '<a href="#/story/' + encodeURIComponent(storyId) + '" class="win98-btn win98-btn--primary">打开故事 →</a>' +
       "</div>" +
       "</div>" +
       "</article>"
@@ -463,7 +461,6 @@
 
     els.main.innerHTML =
       '<div class="view-fade">' +
-      renderDraftBannerIfAny() +
       '<section class="profile-banner" aria-label="博主名片">' +
       '<div class="profile-left">' +
       '<img src="' + escapeHtml(author.avatar) + '" alt="' + escapeHtml(author.name) + '" class="profile-avatar" width="68" height="68" />' +
@@ -525,7 +522,6 @@
 
     els.main.innerHTML =
       '<div class="view-fade">' +
-      renderDraftBannerIfAny() +
       '<section class="page-header-box">' +
       '<h1 class="page-title">📂 我的故事</h1>' +
       "</section>" +
@@ -536,7 +532,9 @@
 
   function renderStoryDetailView(storyId) {
     const stories = getMergedStories();
-    const storyIndex = stories.findIndex(function (s) { return s.id === storyId; });
+    const storyIndex = stories.findIndex(function (s, idx) {
+      return (s.id || ("story-" + idx)) === storyId;
+    });
     const story = storyIndex >= 0 ? stories[storyIndex] : null;
 
     if (!story) {
@@ -549,14 +547,15 @@
       return;
     }
 
+    const resolvedId = story.id || ("story-" + storyIndex);
     setWindowChrome(
       story.title + " - 记事本阅读器",
-      "C:\\Dylan\\stories\\" + story.id + ".txt",
+      "C:\\Dylan\\stories\\" + resolvedId + ".txt",
       story.title,
       "正在阅读长故事"
     );
 
-    const paragraphsHtml = (story.paragraphs || []).map(function (p) {
+    const paragraphsHtml = normalizeParagraphs(story).map(function (p) {
       return "<p>" + escapeHtml(p) + "</p>";
     }).join("");
 
@@ -609,7 +608,6 @@
 
     els.main.innerHTML =
       '<div class="view-fade">' +
-      renderDraftBannerIfAny() +
       '<section class="page-header-box">' +
       '<h1 class="page-title">📝 碎碎念.txt</h1>' +
       "</section>" +
@@ -705,273 +703,6 @@
       "</div>" +
       "</div>" +
       "</div>";
-  }
-
-  function formatNowDate(type) {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    const hh = String(d.getHours()).padStart(2, "0");
-    const min = String(d.getMinutes()).padStart(2, "0");
-    return type === "moment" ? (y + "-" + m + "-" + day + " " + hh + ":" + min) : (y + "-" + m + "-" + day);
-  }
-
-  function slugify(text, prefix) {
-    const ascii = String(text || "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    if (ascii) return ascii + "-" + Date.now().toString(36).slice(-4);
-    return prefix + "-" + Date.now().toString(36);
-  }
-
-  function buildWriterEntry() {
-    const type = document.getElementById("w-type").value;
-    const title = (document.getElementById("w-title").value || "").trim();
-    const date = (document.getElementById("w-date").value || "").trim() || formatNowDate(type);
-    const rawTags = (document.getElementById("w-tags").value || "").trim();
-    const body = (document.getElementById("w-body").value || "").trim();
-    const postscript = (document.getElementById("w-postscript").value || "").trim();
-    const imgSrc = (document.getElementById("w-img-src").value || "").trim();
-    const imgCaption = (document.getElementById("w-img-caption").value || "").trim();
-
-    const tags = rawTags
-      ? rawTags.split(/[,，\s#]+/).map(function (t) { return t.trim(); }).filter(Boolean)
-      : ["日常记录"];
-
-    if (type === "moment") {
-      const entry = {
-        id: slugify(body.slice(0, 12), "moment"),
-        date: date,
-        tags: tags,
-        content: body || "今天也是值得记录的一天。",
-        initialHaha: 0
-      };
-      if (imgSrc) {
-        entry.photo = {
-          src: imgSrc,
-          alt: imgCaption || "碎碎念配图",
-          caption: imgCaption || date
-        };
-      }
-      return { type: "moment", entry: entry };
-    }
-
-    const paragraphs = body
-      ? body.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean)
-      : ["请在这里填写长故事正文。"];
-
-    const firstPara = paragraphs[0] || "";
-    const excerpt = firstPara.length > 72 ? firstPara.slice(0, 72) + "……" : firstPara;
-    const charCount = paragraphs.join("").length;
-    const readMinutes = Math.max(1, Math.ceil(charCount / 350));
-
-    const storyEntry = {
-      id: slugify(title, "story"),
-      title: title || "未命名长故事",
-      date: date,
-      readTime: readMinutes + " 分钟阅读",
-      tags: tags,
-      excerpt: excerpt,
-      paragraphs: paragraphs,
-      initialHaha: 0
-    };
-    if (imgSrc) {
-      storyEntry.cover = {
-        src: imgSrc,
-        alt: imgCaption || title || "故事配图",
-        caption: imgCaption || date
-      };
-    }
-    if (postscript) {
-      storyEntry.postscript = postscript;
-    }
-    return { type: "story", entry: storyEntry };
-  }
-
-  function renderWriteView() {
-    setWindowChrome(
-      "写一篇.exe - Dylan 记事本",
-      "C:\\Dylan\\tools\\写一篇.exe",
-      "写一篇.exe",
-      "本地生成 JSON / Markdown"
-    );
-
-    const presetTags = (state.data && state.data.presetTags) || [];
-    const quickTagHtml = presetTags.map(function (tag) {
-      return '<button type="button" class="tag-chip" data-append-tag="' + escapeHtml(tag) + '">+' + escapeHtml(tag) + "</button>";
-    }).join("");
-
-    els.main.innerHTML =
-      '<div class="view-fade write-wrap">' +
-      '<section class="page-header-box">' +
-      '<h1 class="page-title">✏️ 写一篇.exe · 记事本自助发文</h1>' +
-      '<p class="page-desc">写完可直接“预览效果（本地试看）”，或一键下载更新后的 <span class="about-code">content.json</span> 到 GitHub 仓库网页上传提交，无需每次找人代发。</p>' +
-      "</section>" +
-
-      '<form id="writer-form" class="retro-card write-form">' +
-      '<div class="form-row-2">' +
-      '<div class="form-row">' +
-      '<label class="form-label" for="w-type">文章类型</label>' +
-      '<select id="w-type" class="win98-input">' +
-      '<option value="story">📂 长故事（Stories）</option>' +
-      '<option value="moment">📝 短碎碎念（Moments）</option>' +
-      "</select>" +
-      "</div>" +
-      '<div class="form-row">' +
-      '<label class="form-label" for="w-date">发布日期</label>' +
-      '<input id="w-date" type="text" class="win98-input mono" value="' + formatNowDate("story") + '" />' +
-      "</div>" +
-      "</div>" +
-
-      '<div class="form-row" id="w-title-group">' +
-      '<label class="form-label" for="w-title">故事标题</label>' +
-      '<input id="w-title" type="text" class="win98-input" placeholder="例如：下班路上顺手救了一只卡在纸箱里的橘猫" />' +
-      "</div>" +
-
-      '<div class="form-row">' +
-      '<label class="form-label" for="w-tags">生活化标签（空格或逗号分隔）</label>' +
-      '<input id="w-tags" type="text" class="win98-input" placeholder="例如：路边观察, 乌龙事件" />' +
-      '<div class="tag-list" style="margin-top:4px;">' + quickTagHtml + "</div>" +
-      "</div>" +
-
-      '<div class="form-row">' +
-      '<label class="form-label" for="w-body">正文内容（长故事可用空行分段）</label>' +
-      '<textarea id="w-body" class="win98-textarea" placeholder="把今天遇到的好玩小事写下来吧……"></textarea>' +
-      "</div>" +
-
-      '<div class="form-row" id="w-postscript-group">' +
-      '<label class="form-label" for="w-postscript">文末后记 / 彩蛋（可选）</label>' +
-      '<input id="w-postscript" type="text" class="win98-input" placeholder="例如：后来那只猫每天都在门口等我小鱼干。" />' +
-      "</div>" +
-
-      '<div class="form-row-2">' +
-      '<div class="form-row">' +
-      '<label class="form-label" for="w-img-src">配图路径（可选）</label>' +
-      '<input id="w-img-src" type="text" class="win98-input mono" placeholder="./assets/images/xxx.png" />' +
-      "</div>" +
-      '<div class="form-row">' +
-      '<label class="form-label" for="w-img-caption">配图拍立得说明（可选）</label>' +
-      '<input id="w-img-caption" type="text" class="win98-input" placeholder="例如：2026.12.12 · 现场留念" />' +
-      "</div>" +
-      "</div>" +
-
-      '<div class="write-actions">' +
-      '<button type="button" id="w-btn-generate" class="win98-btn win98-btn--primary">生成标准条目</button>' +
-      '<button type="button" id="w-btn-preview" class="win98-btn">👁️ 预览效果（暂存本地）</button>' +
-      '<button type="button" id="w-btn-copy" class="win98-btn">📋 复制 JSON</button>' +
-      '<button type="button" id="w-btn-download-json" class="win98-btn">💾 下载完整 content.json</button>' +
-      '<button type="button" id="w-btn-download-md" class="win98-btn">📄 下载 .md 备份</button>' +
-      "</div>" +
-      "</form>" +
-
-      '<section class="write-output-box">' +
-      '<div id="w-feedback" class="mono" style="font-size:0.82rem; font-weight:700;">点击“生成标准条目”或直接“预览效果”，即可查看下方输出。</div>' +
-      '<pre id="w-output" class="write-output-pre mono">{}</pre>' +
-      "</section>" +
-      "</div>";
-
-    const typeSelect = document.getElementById("w-type");
-    const dateInput = document.getElementById("w-date");
-    const titleGroup = document.getElementById("w-title-group");
-    const psGroup = document.getElementById("w-postscript-group");
-    const outputEl = document.getElementById("w-output");
-    const feedbackEl = document.getElementById("w-feedback");
-
-    function refreshOutputPreview() {
-      const built = buildWriterEntry();
-      outputEl.textContent = JSON.stringify(built.entry, null, 2);
-      return built;
-    }
-
-    typeSelect.addEventListener("change", function () {
-      const isMoment = typeSelect.value === "moment";
-      titleGroup.style.display = isMoment ? "none" : "flex";
-      psGroup.style.display = isMoment ? "none" : "flex";
-      dateInput.value = formatNowDate(typeSelect.value);
-      refreshOutputPreview();
-    });
-
-    document.getElementById("writer-form").addEventListener("click", function (e) {
-      const tagBtn = e.target.closest("[data-append-tag]");
-      if (!tagBtn) return;
-      const tag = tagBtn.getAttribute("data-append-tag");
-      const tagsInput = document.getElementById("w-tags");
-      const current = tagsInput.value.split(/[,，\s#]+/).map(function (t) { return t.trim(); }).filter(Boolean);
-      if (!current.includes(tag)) {
-        current.push(tag);
-        tagsInput.value = current.join(", ");
-      }
-      refreshOutputPreview();
-    });
-
-    document.getElementById("w-btn-generate").addEventListener("click", function () {
-      const built = refreshOutputPreview();
-      feedbackEl.textContent = "✅ 已生成标准 " + (built.type === "story" ? "长故事" : "碎碎念") + " JSON 条目，可直接复制或下载。";
-    });
-
-    document.getElementById("w-btn-preview").addEventListener("click", function () {
-      const built = refreshOutputPreview();
-      const drafts = getLocalDrafts();
-      if (built.type === "story") {
-        drafts.stories.unshift(built.entry);
-      } else {
-        drafts.moments.unshift(built.entry);
-      }
-      writeStorageJson(STORAGE_KEYS.LOCAL_DRAFTS, drafts);
-      feedbackEl.textContent = "✅ 已暂存至本地预览！正在跳转到" + (built.type === "story" ? "故事详情页" : "碎碎念时间线") + "……";
-      window.location.hash = built.type === "story"
-        ? "#/story/" + encodeURIComponent(built.entry.id)
-        : "#/moments";
-    });
-
-    document.getElementById("w-btn-copy").addEventListener("click", async function () {
-      refreshOutputPreview();
-      try {
-        await navigator.clipboard.writeText(outputEl.textContent);
-        feedbackEl.textContent = "📋 已复制到剪贴板，可粘贴到 data/content.json 中。";
-      } catch (_) {
-        feedbackEl.textContent = "⚠️ 浏览器未开放剪贴板权限，请手动全选下方代码块复制。";
-      }
-    });
-
-    function triggerDownload(filename, text, mime) {
-      const blob = new Blob([text], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    document.getElementById("w-btn-download-json").addEventListener("click", function () {
-      const built = refreshOutputPreview();
-      const merged = JSON.parse(JSON.stringify(state.data));
-      if (built.type === "story") {
-        merged.stories.unshift(built.entry);
-      } else {
-        merged.moments.unshift(built.entry);
-      }
-      triggerDownload("content.json", JSON.stringify(merged, null, 2), "application/json;charset=utf-8");
-      feedbackEl.textContent = "💾 已下载完整 content.json，在 GitHub 仓库替换 data/content.json 即可自动上线。";
-    });
-
-    document.getElementById("w-btn-download-md").addEventListener("click", function () {
-      const built = refreshOutputPreview();
-      const e = built.entry;
-      const md = built.type === "story"
-        ? "---\ntitle: " + e.title + "\ndate: " + e.date + "\ntags: [" + e.tags.join(", ") + "]\n---\n\n" +
-          e.paragraphs.join("\n\n") + (e.postscript ? "\n\n> **后记**：" + e.postscript : "") + "\n"
-        : "---\ndate: " + e.date + "\ntags: [" + e.tags.join(", ") + "]\n---\n\n" + e.content + "\n";
-      triggerDownload(e.id + ".md", md, "text/markdown;charset=utf-8");
-      feedbackEl.textContent = "📄 已下载 Markdown 备份文件 " + e.id + ".md。";
-    });
-
-    refreshOutputPreview();
   }
 
   function setWindowClosed(closed) {
@@ -1090,9 +821,6 @@
     } else if (clean === "/about") {
       updateActiveRoutes("about");
       renderAboutView();
-    } else if (clean === "/write") {
-      updateActiveRoutes("write");
-      renderWriteView();
     } else {
       updateActiveRoutes("cover");
       renderCoverPage();
@@ -1560,13 +1288,6 @@
     });
 
     els.main.addEventListener("click", function (e) {
-      const clearDraftsBtn = e.target.closest("[data-clear-drafts]");
-      if (clearDraftsBtn) {
-        writeStorageJson(STORAGE_KEYS.LOCAL_DRAFTS, { stories: [], moments: [] });
-        renderRoute();
-        return;
-      }
-
       const homeFilterBtn = e.target.closest("[data-filter-tag]");
       if (homeFilterBtn) {
         state.homeTag = homeFilterBtn.getAttribute("data-filter-tag") || "全部";

@@ -1,0 +1,145 @@
+media:
+  input: assets/images
+  output: ./assets/images
+
+content:
+  - name: blog_data
+    label: 博客内容与配置
+    type: file
+    path: data/content.json
+    fields:
+      - name: stories
+        label: 长故事 (Stories)
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: 英文短ID
+            type: string
+            required: true
+            description: 用于文章链接，例如 my-weekend-trip
+          - name: title
+            label: 标题
+            type: string
+            required: true
+          - name: date
+            label: 发布日期
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - name: readTime
+            label: 阅读时长
+            type: string
+            default: 2 分钟阅读
+          - name: tags
+            label: 标签
+            type: string
+            list: true
+          - name: excerpt
+            label: 摘要（可选，留空自动截取首段）
+            type: text
+          - name: cover
+            label: 封面配图（可选）
+            type: object
+            fields:
+              - name: src
+                label: 图片
+                type: image
+              - name: alt
+                label: 图片说明
+                type: string
+              - name: caption
+                label: 图注
+                type: string
+          - name: paragraphs
+            label: 正文段落
+            type: text
+            list: true
+          - name: postscript
+            label: 文末后记 / 彩蛋（可选）
+            type: text
+          - name: initialHaha
+            label: 初始哈哈数
+            type: number
+            default: 0
+
+      - name: moments
+        label: 碎碎念 (Moments)
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: 英文短ID
+            type: string
+            required: true
+            description: 例如 coffee-spill-today
+          - name: date
+            label: 发布时间
+            type: string
+            required: true
+            description: 格式如 2026-12-13 10:30
+          - name: tags
+            label: 标签
+            type: string
+            list: true
+          - name: content
+            label: 正文内容
+            type: text
+            required: true
+          - name: photo
+            label: 配图（可选）
+            type: object
+            fields:
+              - name: src
+                label: 图片
+                type: image
+              - name: alt
+                label: 图片说明
+                type: string
+              - name: caption
+                label: 图注
+                type: string
+          - name: initialHaha
+            label: 初始哈哈数
+            type: number
+            default: 0
+
+      - name: site
+        label: 站点与个人信息
+        type: object
+        fields:
+          - name: name
+            label: 博客名称
+            type: string
+            required: true
+          - name: subtitle
+            label: 副标题
+            type: string
+          - name: description
+            label: 站点简介
+            type: text
+          - name: author
+            label: 作者名片
+            type: object
+            fields:
+              - name: name
+                label: 作者名
+                type: string
+                required: true
+              - name: avatar
+                label: 头像
+                type: image
+              - name: bio
+                label: 一句话简介
+                type: text
+              - name: mood
+                label: 今日心情（留空则隐藏）
+                type: string
+              - name: location
+                label: 所在地（可选）
+                type: string
+
+      - name: presetTags
+        label: 预设标签列表
+        type: string
+        list: true
