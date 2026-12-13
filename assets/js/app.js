@@ -173,7 +173,9 @@
         }
       });
     } catch (_) {
-      // 网络异常时静默保留本地/初始显示
+      if (els.statusMsg) {
+        els.statusMsg.textContent = "⚠️ 云端计数暂不可达（当前仅本地显示）";
+      }
     }
   }
 
@@ -219,14 +221,24 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: id, delta: delta })
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (els.statusMsg) {
+          els.statusMsg.textContent = "⚠️ 云端计数写入失败（HTTP " + res.status + "）";
+        }
+        return;
+      }
       const payload = await res.json();
       if (payload && typeof payload.count === "number") {
         state.remoteHaha[id] = Math.max(0, payload.count);
         syncHahaButtonDom(id, Number(initialCount || 0) + state.remoteHaha[id], isHahaPopped(id));
+        if (els.statusMsg) {
+          els.statusMsg.textContent = "✓ 已同步云端计数（" + state.remoteHaha[id] + "）";
+        }
       }
     } catch (_) {
-      // 忽略网络错误
+      if (els.statusMsg) {
+        els.statusMsg.textContent = "⚠️ 无法连接云端计数（若为国内直连，workers.dev 可能被拦截）";
+      }
     } finally {
       delete state.inFlightHaha[id];
     }
@@ -925,6 +937,7 @@
 
     window.scrollTo({ top: 0, behavior: "instant" });
     updateReadingProgress();
+    syncRemoteHahaCounts();
   }
 
   function openLightbox(src, alt, caption) {
