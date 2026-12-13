@@ -3,6 +3,7 @@
     "name": "Dylan",
     "subtitle": "记录生活里的日常碎片与小确幸",
     "description": "Dylan 的个人博客，记录日常逸闻趣事与生活碎碎念。",
+    "hahaApiUrl": "",
     "author": {
       "name": "Dylan",
       "avatar": "./assets/images/avatar.svg",

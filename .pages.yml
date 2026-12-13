@@ -118,6 +118,10 @@ content:
           - name: description
             label: 站点简介
             type: text
+          - name: hahaApiUrl
+            label: 云端哈哈计数接口 URL（Cloudflare Worker，可选）
+            type: string
+            description: 部署 cloudflare/haha-worker.js 后填入 Worker 地址，例如 https://dylan-blog-haha.xxx.workers.dev
           - name: author
             label: 作者名片
             type: object

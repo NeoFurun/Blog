@@ -21,7 +21,9 @@
     tagsPageSelected: "全部",
     isMinimized: false,
     isMaximized: false,
-    isClosed: false
+    isClosed: false,
+    remoteHaha: {},
+    inFlightHaha: {}
   };
 
   const els = {
@@ -106,7 +108,16 @@
     return first.length > 72 ? first.slice(0, 72) + "……" : first;
   }
 
+  function getHahaEndpoint() {
+    const raw = state.data && state.data.site && state.data.site.hahaApiUrl;
+    return String(raw || "").trim().replace(/\/+$/, "");
+  }
+
   function getHahaCount(id, initialCount) {
+    const endpoint = getHahaEndpoint();
+    if (endpoint && Object.prototype.hasOwnProperty.call(state.remoteHaha, id)) {
+      return Number(initialCount || 0) + Number(state.remoteHaha[id] || 0);
+    }
     const bonusMap = readStorageJson(STORAGE_KEYS.HAHA_BONUS, {});
     return Number(initialCount || 0) + Number(bonusMap[id] || 0);
   }
@@ -116,10 +127,62 @@
     return Boolean(poppedMap[id]);
   }
 
+  function syncHahaButtonDom(id, count, popped) {
+    document.querySelectorAll('[data-haha-id="' + CSS.escape(id) + '"]').forEach(function (btn) {
+      const countEl = btn.querySelector(".haha-count");
+      if (countEl) countEl.textContent = "(" + count + ")";
+      const iconSpan = btn.querySelector('span[aria-hidden="true"]');
+      if (iconSpan) iconSpan.textContent = popped ? "✓" : "😂";
+      btn.classList.toggle("is-popped", popped);
+      btn.setAttribute("aria-pressed", popped ? "true" : "false");
+      btn.title = popped ? "再次点击可取消哈哈 +1" : "哈哈 +1";
+    });
+  }
+
+  async function syncRemoteHahaCounts() {
+    const endpoint = getHahaEndpoint();
+    if (!endpoint || !state.data) return;
+
+    const ids = [];
+    getMergedStories().forEach(function (s, idx) {
+      ids.push(s.id || ("story-" + idx));
+    });
+    getMergedMoments().forEach(function (m, idx) {
+      ids.push(m.id || ("moment-" + idx));
+    });
+    if (!ids.length) return;
+
+    try {
+      const res = await fetch(endpoint + "/counts?ids=" + encodeURIComponent(ids.join(",")), {
+        cache: "no-store"
+      });
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (!payload || !payload.counts) return;
+
+      Object.keys(payload.counts).forEach(function (id) {
+        state.remoteHaha[id] = Math.max(0, Number(payload.counts[id] || 0));
+      });
+
+      document.querySelectorAll("[data-haha-id]").forEach(function (btn) {
+        const id = btn.getAttribute("data-haha-id");
+        const base = Number(btn.getAttribute("data-haha-base") || 0);
+        if (Object.prototype.hasOwnProperty.call(state.remoteHaha, id)) {
+          const countEl = btn.querySelector(".haha-count");
+          if (countEl) countEl.textContent = "(" + (base + state.remoteHaha[id]) + ")";
+        }
+      });
+    } catch (_) {
+      // 网络异常时静默保留本地/初始显示
+    }
+  }
+
   function toggleHaha(id, initialCount) {
     const bonusMap = readStorageJson(STORAGE_KEYS.HAHA_BONUS, {});
     const poppedMap = readStorageJson(STORAGE_KEYS.HAHA_POPPED, {});
     const willPop = !Boolean(poppedMap[id]);
+    const endpoint = getHahaEndpoint();
+
     if (willPop) {
       bonusMap[id] = 1;
       poppedMap[id] = true;
@@ -129,10 +192,44 @@
     }
     writeStorageJson(STORAGE_KEYS.HAHA_BONUS, bonusMap);
     writeStorageJson(STORAGE_KEYS.HAHA_POPPED, poppedMap);
+
+    let nextTotal;
+    if (endpoint) {
+      const prevRemote = Number(state.remoteHaha[id] || 0);
+      const optimisticRemote = Math.max(0, prevRemote + (willPop ? 1 : -1));
+      state.remoteHaha[id] = optimisticRemote;
+      nextTotal = Number(initialCount || 0) + optimisticRemote;
+    } else {
+      nextTotal = Number(initialCount || 0) + Number(bonusMap[id] || 0);
+    }
+
     return {
-      count: Number(initialCount || 0) + Number(bonusMap[id] || 0),
+      count: nextTotal,
       popped: willPop
     };
+  }
+
+  async function pushRemoteHahaToggle(id, initialCount, delta) {
+    const endpoint = getHahaEndpoint();
+    if (!endpoint) return;
+    state.inFlightHaha[id] = true;
+    try {
+      const res = await fetch(endpoint + "/toggle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: id, delta: delta })
+      });
+      if (!res.ok) return;
+      const payload = await res.json();
+      if (payload && typeof payload.count === "number") {
+        state.remoteHaha[id] = Math.max(0, payload.count);
+        syncHahaButtonDom(id, Number(initialCount || 0) + state.remoteHaha[id], isHahaPopped(id));
+      }
+    } catch (_) {
+      // 忽略网络错误
+    } finally {
+      delete state.inFlightHaha[id];
+    }
   }
 
   function applyTheme(theme) {
@@ -926,6 +1023,7 @@
       if (response.ok) {
         state.data = await response.json();
         renderRoute();
+        syncRemoteHahaCounts();
         if (els.statusMsg) els.statusMsg.textContent = "桌面已刷新";
       }
     } catch (_) {
@@ -1311,20 +1409,14 @@
       const hahaBtn = e.target.closest("[data-haha-id]");
       if (hahaBtn) {
         const id = hahaBtn.getAttribute("data-haha-id");
+        if (state.inFlightHaha[id]) return;
         const base = Number(hahaBtn.getAttribute("data-haha-base") || 0);
         const result = toggleHaha(id, base);
-        document.querySelectorAll('[data-haha-id="' + CSS.escape(id) + '"]').forEach(function (btn) {
-          const countEl = btn.querySelector(".haha-count");
-          if (countEl) countEl.textContent = "(" + result.count + ")";
-          const iconSpan = btn.querySelector('span[aria-hidden="true"]');
-          if (iconSpan) iconSpan.textContent = result.popped ? "✓" : "😂";
-          btn.classList.toggle("is-popped", result.popped);
-          btn.setAttribute("aria-pressed", result.popped ? "true" : "false");
-          btn.title = result.popped ? "再次点击可取消哈哈 +1" : "哈哈 +1";
-        });
+        syncHahaButtonDom(id, result.count, result.popped);
         if (result.popped) {
           spawnHahaFloat(hahaBtn);
         }
+        pushRemoteHahaToggle(id, base, result.popped ? 1 : -1);
         return;
       }
 
@@ -1371,6 +1463,7 @@
       }
       state.data = await response.json();
       renderRoute();
+      syncRemoteHahaCounts();
     } catch (err) {
       els.main.innerHTML =
         '<div class="empty-state">读取博客数据失败，请通过本地静态服务器访问（' +
