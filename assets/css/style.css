@@ -210,6 +210,48 @@ body.is-dragging-window * {
   user-select: none !important;
 }
 
+body.is-dragging-window iframe {
+  pointer-events: none !important;
+}
+
+/* 八向窗口缩放手柄 & Win98 右下角斜纹缩放角标 */
+.win-resize-handle {
+  position: absolute;
+  z-index: 15;
+}
+
+.win-resize-n { top: -3px; left: 10px; right: 10px; height: 7px; cursor: ns-resize; }
+.win-resize-s { bottom: -3px; left: 10px; right: 18px; height: 7px; cursor: ns-resize; }
+.win-resize-w { left: -3px; top: 10px; bottom: 10px; width: 7px; cursor: ew-resize; }
+.win-resize-e { right: -3px; top: 10px; bottom: 18px; width: 7px; cursor: ew-resize; }
+.win-resize-nw { top: -3px; left: -3px; width: 12px; height: 12px; cursor: nwse-resize; }
+.win-resize-ne { top: -3px; right: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+.win-resize-sw { bottom: -3px; left: -3px; width: 12px; height: 12px; cursor: nesw-resize; }
+.win-resize-se {
+  right: 2px;
+  bottom: 2px;
+  width: 15px;
+  height: 15px;
+  cursor: nwse-resize;
+  background: linear-gradient(
+    -45deg,
+    transparent 2px,
+    var(--bevel-shadow) 2px 3.5px,
+    var(--bevel-light) 3.5px 5px,
+    transparent 5px 7px,
+    var(--bevel-shadow) 7px 8.5px,
+    var(--bevel-light) 8.5px 10px,
+    transparent 10px 12px,
+    var(--bevel-shadow) 12px 13.5px,
+    var(--bevel-light) 13.5px 15px,
+    transparent 15px
+  );
+}
+
+.os-window.is-maximized .win-resize-handle {
+  display: none !important;
+}
+
 .window-reading-progress {
   height: 12px;
   padding: 2px 3px;
@@ -548,6 +590,7 @@ body.is-dragging-window * {
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 4px;
+  padding-right: 16px;
   font-size: 0.76rem;
   color: var(--text-muted);
 }
@@ -1743,6 +1786,14 @@ body:not(.is-cover-route) #cover-landing {
   .os-window .win98-body {
     overflow-y: visible;
     min-height: 55vh;
+  }
+
+  .win-resize-handle {
+    display: none !important;
+  }
+
+  .win98-statusbar {
+    padding-right: 0;
   }
 
   .home-grid {

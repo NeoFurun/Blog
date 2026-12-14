@@ -1127,7 +1127,15 @@
       '<div class="status-cell status-cell--main">就绪</div>' +
       '<div class="status-cell">Dylan</div>' +
       '<div class="status-cell">Retro OS 98</div>' +
-      "</footer>";
+      "</footer>" +
+      '<div class="win-resize-handle win-resize-n" data-resize-dir="n" aria-hidden="true"></div>' +
+      '<div class="win-resize-handle win-resize-s" data-resize-dir="s" aria-hidden="true"></div>' +
+      '<div class="win-resize-handle win-resize-w" data-resize-dir="w" aria-hidden="true"></div>' +
+      '<div class="win-resize-handle win-resize-e" data-resize-dir="e" aria-hidden="true"></div>' +
+      '<div class="win-resize-handle win-resize-nw" data-resize-dir="nw" aria-hidden="true"></div>' +
+      '<div class="win-resize-handle win-resize-ne" data-resize-dir="ne" aria-hidden="true"></div>' +
+      '<div class="win-resize-handle win-resize-sw" data-resize-dir="sw" aria-hidden="true"></div>' +
+      '<div class="win-resize-handle win-resize-se" data-resize-dir="se" title="拖拽缩放窗口大小" aria-hidden="true"></div>';
 
     const winState = {
       id: appId,
@@ -1207,6 +1215,77 @@
 
       document.addEventListener("mousemove", onDragMove);
       document.addEventListener("mouseup", onDragUp);
+    });
+
+    // 八向边缘及右下角缩放（桌面端非最大化状态）
+    section.querySelectorAll(".win-resize-handle").forEach(function (handle) {
+      handle.addEventListener("mousedown", function (e) {
+        if (e.button !== 0 || isMobileViewport() || winState.isMaximized) return;
+        e.preventDefault();
+        e.stopPropagation();
+        focusWindow(appId);
+
+        const dir = handle.getAttribute("data-resize-dir") || "";
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startRect = {
+          left: winState.rect.left,
+          top: winState.rect.top,
+          width: winState.rect.width,
+          height: winState.rect.height
+        };
+        const MIN_W = 360;
+        const MIN_H = 280;
+        const maxDesktopW = window.innerWidth;
+        const maxDesktopH = Math.max(MIN_H, window.innerHeight - 38);
+        document.body.classList.add("is-dragging-window");
+
+        function onResizeMove(moveEvent) {
+          const dx = moveEvent.clientX - startX;
+          const dy = moveEvent.clientY - startY;
+          let nextLeft = startRect.left;
+          let nextTop = startRect.top;
+          let nextW = startRect.width;
+          let nextH = startRect.height;
+
+          if (dir.indexOf("e") !== -1) {
+            const maxW = Math.max(MIN_W, maxDesktopW - startRect.left);
+            nextW = Math.min(maxW, Math.max(MIN_W, Math.round(startRect.width + dx)));
+          }
+          if (dir.indexOf("w") !== -1) {
+            const rightEdge = startRect.left + startRect.width;
+            const maxLeft = rightEdge - MIN_W;
+            nextLeft = Math.min(maxLeft, Math.max(0, Math.round(startRect.left + dx)));
+            nextW = rightEdge - nextLeft;
+          }
+          if (dir.indexOf("s") !== -1) {
+            const maxH = Math.max(MIN_H, maxDesktopH - startRect.top);
+            nextH = Math.min(maxH, Math.max(MIN_H, Math.round(startRect.height + dy)));
+          }
+          if (dir.indexOf("n") !== -1) {
+            const bottomEdge = startRect.top + startRect.height;
+            const maxTop = bottomEdge - MIN_H;
+            nextTop = Math.min(maxTop, Math.max(0, Math.round(startRect.top + dy)));
+            nextH = bottomEdge - nextTop;
+          }
+
+          winState.rect.left = nextLeft;
+          winState.rect.top = nextTop;
+          winState.rect.width = nextW;
+          winState.rect.height = nextH;
+          applyWindowRect(winState);
+          syncWindowProgress(winState);
+        }
+
+        function onResizeUp() {
+          document.body.classList.remove("is-dragging-window");
+          document.removeEventListener("mousemove", onResizeMove);
+          document.removeEventListener("mouseup", onResizeUp);
+        }
+
+        document.addEventListener("mousemove", onResizeMove);
+        document.addEventListener("mouseup", onResizeUp);
+      });
     });
 
     winState.bodyEl.addEventListener("scroll", function () {
