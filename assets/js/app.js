@@ -15,6 +15,20 @@
     MOMENTS: 5
   };
 
+  const GISCUS_CONFIG = {
+    repo: "NeoFurun/Blog",
+    repoId: "R_kgDOWRTcyw",
+    category: "General",
+    categoryId: "DIC_kwDOWRTcy84DNcgP",
+    lang: "zh-CN"
+  };
+
+  const FORUM_BOARDS = [
+    { key: "general", label: "💬 综合吹水", term: "dylan-forum-general" },
+    { key: "ideas", label: "💡 建站建议", term: "dylan-forum-ideas" },
+    { key: "bugs", label: "🐛 捉虫反馈", term: "dylan-forum-bugs" }
+  ];
+
   const state = {
     data: null,
     homeTag: "全部",
@@ -244,6 +258,45 @@
     }
   }
 
+  function getGiscusTheme() {
+    return document.documentElement.getAttribute("data-theme") === "night" ? "dark_dimmed" : "light";
+  }
+
+  function syncGiscusTheme() {
+    const theme = getGiscusTheme();
+    document.querySelectorAll("iframe.giscus-frame").forEach(function (frame) {
+      if (frame.contentWindow) {
+        frame.contentWindow.postMessage(
+          { giscus: { setConfig: { theme: theme } } },
+          "https://giscus.app"
+        );
+      }
+    });
+  }
+
+  function mountGiscus(containerEl, term) {
+    if (!containerEl) return;
+    containerEl.innerHTML = "";
+
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.setAttribute("data-repo", GISCUS_CONFIG.repo);
+    script.setAttribute("data-repo-id", GISCUS_CONFIG.repoId);
+    script.setAttribute("data-category", GISCUS_CONFIG.category);
+    script.setAttribute("data-category-id", GISCUS_CONFIG.categoryId);
+    script.setAttribute("data-mapping", "specific");
+    script.setAttribute("data-term", term);
+    script.setAttribute("data-strict", "0");
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", "top");
+    script.setAttribute("data-theme", getGiscusTheme());
+    script.setAttribute("data-lang", GISCUS_CONFIG.lang);
+    containerEl.appendChild(script);
+  }
+
   function applyTheme(theme) {
     const nextTheme = theme === "night" ? "night" : "day";
     document.documentElement.setAttribute("data-theme", nextTheme);
@@ -263,6 +316,7 @@
     } catch (_) {
       // 忽略
     }
+    syncGiscusTheme();
   }
 
   function toggleTheme() {
@@ -691,10 +745,20 @@
       postscriptHtml +
       '<div class="card-footer">' +
       '<div class="tag-list">' + renderTagChips(story.tags) + "</div>" +
-      '<div class="action-row">' + renderHahaButton(story.id, story.initialHaha) + "</div>" +
+      '<div class="action-row">' + renderHahaButton(resolvedId, story.initialHaha) + "</div>" +
       "</div>" +
       "</article>" +
+      '<section class="giscus-section" aria-label="文章评论区">' +
+      '<div class="giscus-head">' +
+      '<h2 class="giscus-title">💬 评论区</h2>' +
+      '<a href="https://github.com/' + GISCUS_CONFIG.repo + '/discussions" target="_blank" rel="noopener noreferrer" class="win98-btn">在 GitHub 查看 →</a>' +
+      "</div>" +
+      '<p class="giscus-note">登录 GitHub 账号即可留言互动。</p>' +
+      '<div id="giscus-story-mount" class="giscus-mount"></div>' +
+      "</section>" +
       "</div>";
+
+    mountGiscus(document.getElementById("giscus-story-mount"), "story-" + resolvedId);
   }
 
   function renderMomentsView(requestedPage) {
@@ -812,6 +876,39 @@
       "</div>" +
       "</div>" +
       "</div>";
+  }
+
+  function renderForumView(boardKey) {
+    const activeBoard = FORUM_BOARDS.find(function (b) { return b.key === boardKey; }) || FORUM_BOARDS[0];
+    setWindowChrome(
+      "论坛.exe - " + activeBoard.label,
+      "C:\\Dylan\\forum\\" + activeBoard.key + ".exe",
+      "论坛.exe",
+      "GitHub Discussions 论坛 · " + activeBoard.label
+    );
+
+    const tabsHtml = FORUM_BOARDS.map(function (b) {
+      const href = b.key === "general" ? "#/forum" : "#/forum/" + b.key;
+      const activeClass = b.key === activeBoard.key ? " is-active" : "";
+      return '<a href="' + href + '" class="win98-btn' + activeClass + '">' + escapeHtml(b.label) + "</a>";
+    }).join("");
+
+    els.main.innerHTML =
+      '<div class="view-fade">' +
+      '<section class="page-header-box">' +
+      '<div class="giscus-head" style="margin-bottom:0;">' +
+      '<h1 class="page-title">💬 论坛.exe</h1>' +
+      '<a href="https://github.com/' + GISCUS_CONFIG.repo + '/discussions" target="_blank" rel="noopener noreferrer" class="win98-btn">打开 GitHub Discussions →</a>' +
+      "</div>" +
+      "</section>" +
+      '<div class="forum-tabs" role="tablist" aria-label="论坛板块">' + tabsHtml + "</div>" +
+      '<section class="giscus-section" style="margin-top:0;">' +
+      '<p class="giscus-note">使用 GitHub 账号登录即可发帖、回复或点赞，所有讨论托管于 ' + escapeHtml(GISCUS_CONFIG.repo) + " Discussions。</p>" +
+      '<div id="giscus-forum-mount" class="giscus-mount"></div>' +
+      "</section>" +
+      "</div>";
+
+    mountGiscus(document.getElementById("giscus-forum-mount"), activeBoard.term);
   }
 
   function syncWindowStateDom() {
@@ -932,6 +1029,10 @@
       updateActiveRoutes("tags");
       const tag = clean.startsWith("/tags/") ? decodeURIComponent(clean.slice("/tags/".length)) : "全部";
       renderTagsView(tag || "全部");
+    } else if (clean === "/forum" || clean.startsWith("/forum/")) {
+      updateActiveRoutes("forum");
+      const boardKey = clean.startsWith("/forum/") ? clean.slice("/forum/".length) : "general";
+      renderForumView(boardKey || "general");
     } else if (clean === "/about") {
       updateActiveRoutes("about");
       renderAboutView();

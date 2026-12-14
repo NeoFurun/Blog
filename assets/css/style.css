@@ -1613,6 +1613,57 @@ body:not(.is-cover-route) #cover-landing {
   color: var(--text-muted);
 }
 
+/* Giscus 论坛与评论区 */
+.giscus-section {
+  margin-top: 20px;
+  padding: 16px 18px;
+  background: var(--win-bg);
+  border-top: 2px solid var(--bevel-light);
+  border-left: 2px solid var(--bevel-light);
+  border-right: 2px solid var(--bevel-dark);
+  border-bottom: 2px solid var(--bevel-dark);
+  box-shadow: inset 1px 1px 0 var(--bevel-mid-light), inset -1px -1px 0 var(--bevel-shadow);
+}
+
+.giscus-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.giscus-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.forum-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.giscus-mount {
+  padding: 12px;
+  background: var(--content-bg);
+  border-top: 2px solid var(--bevel-shadow);
+  border-left: 2px solid var(--bevel-shadow);
+  border-right: 2px solid var(--bevel-light);
+  border-bottom: 2px solid var(--bevel-light);
+  min-height: 160px;
+}
+
+.giscus-note {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
 .desktop-icons.is-desktop-refreshing .desktop-icon {
   animation: desktopIconRefresh 0.22s steps(2, end);
 }
