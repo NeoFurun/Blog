@@ -814,45 +814,21 @@
       "</div>";
   }
 
-  function setWindowClosed(closed) {
-    state.isClosed = Boolean(closed);
-    if (state.isClosed && state.isMaximized) {
-      setWindowMaximized(false);
-    }
+  function syncWindowStateDom() {
+    const isVisible = !state.isClosed && !state.isMinimized;
+    const showMaximizedLayout = state.isMaximized && isVisible;
+
     if (els.mainWindow) {
       els.mainWindow.classList.toggle("is-closed", state.isClosed);
+      els.mainWindow.classList.toggle("is-minimized", state.isMinimized);
+    }
+    if (els.desktopShell) {
+      els.desktopShell.classList.toggle("is-window-maximized", showMaximizedLayout);
     }
     if (els.taskbarTab) {
       els.taskbarTab.classList.toggle("is-hidden", state.isClosed);
-    }
-    updateReadingProgress();
-  }
-
-  function setWindowMinimized(minimized) {
-    state.isMinimized = Boolean(minimized);
-    if (!state.isMinimized && state.isClosed) {
-      setWindowClosed(false);
-    }
-    if (els.mainWindow) {
-      els.mainWindow.classList.toggle("is-minimized", state.isMinimized);
-    }
-    if (els.taskbarTab) {
-      els.taskbarTab.classList.toggle("is-active", !state.isMinimized && !state.isClosed);
-      els.taskbarTab.setAttribute("aria-pressed", state.isMinimized ? "false" : "true");
-    }
-    updateReadingProgress();
-  }
-
-  function setWindowMaximized(maximized) {
-    state.isMaximized = Boolean(maximized);
-    if (state.isMaximized && state.isClosed) {
-      setWindowClosed(false);
-    }
-    if (state.isMaximized && state.isMinimized) {
-      setWindowMinimized(false);
-    }
-    if (els.desktopShell) {
-      els.desktopShell.classList.toggle("is-window-maximized", state.isMaximized);
+      els.taskbarTab.classList.toggle("is-active", isVisible);
+      els.taskbarTab.setAttribute("aria-pressed", isVisible ? "true" : "false");
     }
     if (els.btnMaximize) {
       els.btnMaximize.textContent = state.isMaximized ? "❐" : "□";
@@ -860,6 +836,32 @@
       els.btnMaximize.setAttribute("aria-pressed", state.isMaximized ? "true" : "false");
     }
     updateReadingProgress();
+  }
+
+  function setWindowClosed(closed) {
+    state.isClosed = Boolean(closed);
+    if (state.isClosed) {
+      state.isMinimized = false;
+      state.isMaximized = false;
+    }
+    syncWindowStateDom();
+  }
+
+  function setWindowMinimized(minimized) {
+    state.isMinimized = Boolean(minimized);
+    if (!state.isMinimized && state.isClosed) {
+      state.isClosed = false;
+    }
+    syncWindowStateDom();
+  }
+
+  function setWindowMaximized(maximized) {
+    state.isMaximized = Boolean(maximized);
+    if (state.isMaximized) {
+      state.isClosed = false;
+      state.isMinimized = false;
+    }
+    syncWindowStateDom();
   }
 
   function updateReadingProgress() {
