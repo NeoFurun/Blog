@@ -5,7 +5,14 @@
     THEME: "shiguang_theme_v1",
     HAHA_BONUS: "shiguang_haha_counts_v1",
     HAHA_POPPED: "shiguang_haha_popped_v1",
-    ICON_POSITIONS: "dylan_icon_positions_v1"
+    ICON_POSITIONS: "dylan_icon_positions_v1",
+    WINDOW_LAYOUTS: "dylan_window_layouts_v1"
+  };
+
+  const WINDOW_BOUNDS = {
+    MIN_WIDTH: 360,
+    MIN_HEIGHT: 280,
+    TASKBAR_HEIGHT: 38
   };
 
   const PAGE_SIZE = {
@@ -45,7 +52,8 @@
     windows: {},
     windowOrder: [],
     activeWindowId: null,
-    topZIndex: 60
+    topZIndex: 60,
+    windowLayouts: null
   };
 
   const els = {
@@ -910,7 +918,53 @@
     syncWindowProgress(winState);
   }
 
+  function getWindowLayoutsMap() {
+    if (!state.windowLayouts) {
+      state.windowLayouts = readStorageJson(STORAGE_KEYS.WINDOW_LAYOUTS, {});
+    }
+    return state.windowLayouts;
+  }
+
+  function clampWindowRect(rect) {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const minW = Math.min(WINDOW_BOUNDS.MIN_WIDTH, vw);
+    const minH = Math.min(WINDOW_BOUNDS.MIN_HEIGHT, Math.max(200, vh - WINDOW_BOUNDS.TASKBAR_HEIGHT));
+    const maxW = Math.max(minW, vw);
+    const maxH = Math.max(minH, vh - WINDOW_BOUNDS.TASKBAR_HEIGHT);
+    const width = Math.min(maxW, Math.max(minW, Math.round(rect.width)));
+    const height = Math.min(maxH, Math.max(minH, Math.round(rect.height)));
+    const maxLeft = Math.max(0, vw - 140);
+    const maxTop = Math.max(0, vh - 78);
+    const left = Math.min(maxLeft, Math.max(0, Math.round(rect.left)));
+    const top = Math.min(maxTop, Math.max(0, Math.round(rect.top)));
+    return { left: left, top: top, width: width, height: height };
+  }
+
+  function saveWindowLayout(winState) {
+    if (!winState || !winState.rect || isMobileViewport()) return;
+    const layouts = getWindowLayoutsMap();
+    layouts[winState.id] = {
+      left: Math.round(winState.rect.left),
+      top: Math.round(winState.rect.top),
+      width: Math.round(winState.rect.width),
+      height: Math.round(winState.rect.height)
+    };
+    writeStorageJson(STORAGE_KEYS.WINDOW_LAYOUTS, layouts);
+  }
+
   function computeInitialWindowRect(appId) {
+    const saved = getWindowLayoutsMap()[appId];
+    if (
+      saved &&
+      Number.isFinite(saved.left) &&
+      Number.isFinite(saved.top) &&
+      Number.isFinite(saved.width) &&
+      Number.isFinite(saved.height)
+    ) {
+      return isMobileViewport() ? Object.assign({}, saved) : clampWindowRect(saved);
+    }
+
     const app = APPS[appId] || APPS.blog;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -1078,6 +1132,7 @@
   function closeWindow(appId) {
     const win = state.windows[appId];
     if (!win) return;
+    saveWindowLayout(win);
     if (win.el && win.el.parentNode) {
       win.el.parentNode.removeChild(win.el);
     }
@@ -1211,6 +1266,7 @@
         document.body.classList.remove("is-dragging-window");
         document.removeEventListener("mousemove", onDragMove);
         document.removeEventListener("mouseup", onDragUp);
+        saveWindowLayout(winState);
       }
 
       document.addEventListener("mousemove", onDragMove);
@@ -1234,10 +1290,10 @@
           width: winState.rect.width,
           height: winState.rect.height
         };
-        const MIN_W = 360;
-        const MIN_H = 280;
+        const MIN_W = WINDOW_BOUNDS.MIN_WIDTH;
+        const MIN_H = WINDOW_BOUNDS.MIN_HEIGHT;
         const maxDesktopW = window.innerWidth;
-        const maxDesktopH = Math.max(MIN_H, window.innerHeight - 38);
+        const maxDesktopH = Math.max(MIN_H, window.innerHeight - WINDOW_BOUNDS.TASKBAR_HEIGHT);
         document.body.classList.add("is-dragging-window");
 
         function onResizeMove(moveEvent) {
@@ -1281,6 +1337,7 @@
           document.body.classList.remove("is-dragging-window");
           document.removeEventListener("mousemove", onResizeMove);
           document.removeEventListener("mouseup", onResizeUp);
+          saveWindowLayout(winState);
         }
 
         document.addEventListener("mousemove", onResizeMove);
