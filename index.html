@@ -6,10 +6,10 @@
   <title>Dylan · Retro OS 98</title>
   <meta name="description" content="Dylan 的千禧复古桌面风个人博客，记录生活日常与碎碎念。" />
   <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./assets/css/style.css?v=20261214-3" />
+  <link rel="stylesheet" href="./assets/css/style.css?v=20261214-4" />
 </head>
 <body class="is-cover-route">
-  <!-- 顶部系统安装式分格蓝色阅读进度条（仅长故事详情页激活） -->
+  <!-- 移动端顶部阅读进度条（桌面端随故事窗口内置显示） -->
   <div id="reading-progress" class="reading-progress" aria-hidden="true">
     <div id="reading-progress-bar" class="reading-progress-bar"></div>
   </div>
@@ -38,9 +38,9 @@
 
   <!-- 桌面工作区 -->
   <div id="desktop-shell" class="desktop-shell">
-    <!-- 桌面快捷方式图标栏 -->
+    <!-- 桌面快捷方式图标栏（桌面端单击选中、双击打开；移动端单击打开） -->
     <aside class="desktop-icons" aria-label="桌面快捷方式">
-      <a href="#/blog" class="desktop-icon" data-route="blog">
+      <a href="#/blog" class="desktop-icon" data-route="blog" data-app="blog">
         <span class="pixel-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
             <rect x="3" y="4" width="26" height="24" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2"/>
@@ -54,7 +54,7 @@
         <span class="desktop-icon-label">Blog主页</span>
       </a>
 
-      <a href="#/stories" class="desktop-icon" data-route="stories">
+      <a href="#/stories" class="desktop-icon" data-route="stories" data-app="stories">
         <span class="pixel-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
             <polygon points="3,8 13,8 15,11 29,11 29,27 3,27" fill="#FFCC33" stroke="#1A1A1A" stroke-width="2"/>
@@ -64,7 +64,7 @@
         <span class="desktop-icon-label">我的故事</span>
       </a>
 
-      <a href="#/moments" class="desktop-icon" data-route="moments">
+      <a href="#/moments" class="desktop-icon" data-route="moments" data-app="moments">
         <span class="pixel-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
             <rect x="6" y="3" width="20" height="26" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2"/>
@@ -77,7 +77,7 @@
         <span class="desktop-icon-label">碎碎念.txt</span>
       </a>
 
-      <a href="#/tags" class="desktop-icon" data-route="tags">
+      <a href="#/tags" class="desktop-icon" data-route="tags" data-app="tags">
         <span class="pixel-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
             <polygon points="4,6 17,6 28,17 17,28 4,17" fill="#FFFFCC" stroke="#1A1A1A" stroke-width="2"/>
@@ -87,7 +87,7 @@
         <span class="desktop-icon-label">标签目录</span>
       </a>
 
-      <a href="#/forum" class="desktop-icon" data-route="forum">
+      <a href="#/forum" class="desktop-icon" data-route="forum" data-app="forum">
         <span class="pixel-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
             <rect x="4" y="5" width="24" height="17" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2"/>
@@ -100,7 +100,7 @@
         <span class="desktop-icon-label">论坛.exe</span>
       </a>
 
-      <a href="#/about" class="desktop-icon" data-route="about">
+      <a href="#/about" class="desktop-icon" data-route="about" data-app="about">
         <span class="pixel-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
             <rect x="4" y="4" width="24" height="24" fill="#D4D0C8" stroke="#1A1A1A" stroke-width="2"/>
@@ -112,7 +112,7 @@
         <span class="desktop-icon-label">关于我.exe</span>
       </a>
 
-      <a href="#/" class="desktop-icon" data-route="cover">
+      <a href="#/" class="desktop-icon" data-route="cover" data-app="cover">
         <span class="pixel-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="32" height="32" shape-rendering="crispEdges">
             <rect x="2" y="4" width="28" height="22" fill="#D4D0C8" stroke="#1A1A1A" stroke-width="2"/>
@@ -126,71 +126,9 @@
       </a>
     </aside>
 
-    <!-- 主复古系统窗口 -->
+    <!-- 多窗口工作区 -->
     <div id="os-workspace" class="os-workspace">
-      <section id="main-os-window" class="win98-window main-os-window" aria-label="博客主窗口">
-        <!-- 窗口标题栏 -->
-        <div id="main-titlebar" class="win98-titlebar">
-          <div class="win98-title-left">
-            <img src="./assets/images/favicon.svg" alt="" class="win98-title-icon" width="16" height="16" />
-            <span id="window-title-text" class="win98-title-text">Dylan - 个人主页</span>
-          </div>
-          <div class="win98-title-controls">
-            <button
-              id="btn-minimize"
-              type="button"
-              class="win98-ctrl-btn"
-              title="最小化到任务栏"
-              aria-label="最小化窗口"
-            >_</button>
-            <button
-              id="btn-maximize"
-              type="button"
-              class="win98-ctrl-btn"
-              title="最大化窗口"
-              aria-label="最大化或还原窗口"
-              aria-pressed="false"
-            >□</button>
-            <button
-              id="btn-close"
-              type="button"
-              class="win98-ctrl-btn win98-ctrl-close"
-              title="关闭窗口"
-              aria-label="关闭窗口"
-            >×</button>
-          </div>
-        </div>
-
-        <!-- 经典菜单栏 -->
-        <div class="win98-menubar" role="navigation" aria-label="窗口菜单">
-          <a href="#/blog" class="menu-item" data-route="blog"><u>B</u>log(B)</a>
-          <a href="#/stories" class="menu-item" data-route="stories">长<u>故</u>事(S)</a>
-          <a href="#/moments" class="menu-item" data-route="moments"><u>碎</u>碎念(M)</a>
-          <a href="#/tags" class="menu-item" data-route="tags"><u>标</u>签(T)</a>
-          <a href="#/forum" class="menu-item" data-route="forum"><u>论</u>坛(F)</a>
-          <a href="#/about" class="menu-item" data-route="about"><u>关</u>于(A)</a>
-          <a href="#/" class="menu-item" data-route="cover"><u>封</u>面(H)</a>
-        </div>
-
-        <!-- 浏览器地址栏 -->
-        <div class="win98-addressbar">
-          <span class="address-label">地址(<u>D</u>)</span>
-          <div id="os-address-text" class="address-input mono">C:\Dylan\blog\index.html</div>
-          <a href="#/blog" class="win98-btn address-go-btn">Blog 主页</a>
-        </div>
-
-        <!-- 窗口主内容区 -->
-        <main id="app-main" class="win98-body" tabindex="-1">
-          <div class="loading-paper">正在读取 C:\Dylan\content.json ……</div>
-        </main>
-
-        <!-- 窗口底部状态栏 -->
-        <footer class="win98-statusbar">
-          <div id="status-bar-msg" class="status-cell status-cell--main">就绪</div>
-          <div class="status-cell">Dylan</div>
-          <div class="status-cell">Retro OS 98</div>
-        </footer>
-      </section>
+      <div id="windows-layer" class="windows-layer" aria-label="已打开窗口"></div>
     </div>
   </div>
 
@@ -200,19 +138,19 @@
       <span class="start-sidebar-text">Dylan OS 98</span>
     </div>
     <div class="start-list">
-      <a href="#/blog" class="start-item" role="menuitem">📰 Blog 主页</a>
-      <a href="#/stories" class="start-item" role="menuitem">📂 我的故事</a>
-      <a href="#/moments" class="start-item" role="menuitem">📝 碎碎念.txt</a>
-      <a href="#/tags" class="start-item" role="menuitem">🏷️ 标签目录</a>
-      <a href="#/forum" class="start-item" role="menuitem">💬 论坛.exe</a>
-      <a href="#/about" class="start-item" role="menuitem">ℹ️ 关于我.exe</a>
+      <a href="#/blog" class="start-item" data-open-app="blog" role="menuitem">📰 Blog 主页</a>
+      <a href="#/stories" class="start-item" data-open-app="stories" role="menuitem">📂 我的故事</a>
+      <a href="#/moments" class="start-item" data-open-app="moments" role="menuitem">📝 碎碎念.txt</a>
+      <a href="#/tags" class="start-item" data-open-app="tags" role="menuitem">🏷️ 标签目录</a>
+      <a href="#/forum" class="start-item" data-open-app="forum" role="menuitem">💬 论坛.exe</a>
+      <a href="#/about" class="start-item" data-open-app="about" role="menuitem">ℹ️ 关于我.exe</a>
       <div class="start-divider"></div>
       <a href="#/" class="start-item" role="menuitem">🖥️ 返回封面页</a>
       <button type="button" id="start-theme-btn" class="start-item start-item-btn" role="menuitem">🌙 切换夜间护眼桌面</button>
     </div>
   </div>
 
-  <!-- 底部固定任务栏 -->
+  <!-- 底部固定任务栏（动态列出全部已开窗口标签） -->
   <div class="win98-taskbar" role="region" aria-label="系统任务栏">
     <button
       id="start-button"
@@ -230,18 +168,7 @@
 
     <div class="taskbar-divider" aria-hidden="true"></div>
 
-    <div class="taskbar-tasks" aria-label="当前窗口">
-      <button
-        id="taskbar-active-tab"
-        type="button"
-        class="taskbar-tab is-active"
-        title="点击最小化或还原主窗口"
-        aria-pressed="true"
-      >
-        <img src="./assets/images/favicon.svg" alt="" width="14" height="14" />
-        <span id="taskbar-tab-label" class="taskbar-tab-label">Dylan 主页</span>
-      </button>
-    </div>
+    <div id="taskbar-windows" class="taskbar-tasks" aria-label="已打开窗口列表"></div>
 
     <div class="taskbar-tray">
       <button
@@ -300,6 +227,6 @@
     </div>
   </div>
 
-  <script src="./assets/js/app.js?v=20261214-3" defer></script>
+  <script src="./assets/js/app.js?v=20261214-4" defer></script>
 </body>
 </html>
