@@ -43,6 +43,10 @@
       "title": "真有人能为别人打工四十年吗？一个00后的酒桌走神与浪潮随想",
       "date": "2026-12-16",
       "readTime": "2 分钟阅读",
+      "tags": [
+        "生活随想",
+        "打工思考"
+      ],
       "cover": {
         "src": "./assets/images/cat3.jpg"
       },
@@ -63,7 +67,7 @@
     "hahaApiUrl": "https://dylan-blog-haha.neofurun2004.workers.dev",
     "author": {
       "name": "Dylan",
-      "avatar": "./assets/images/avatar.svg",
+      "avatar": "./assets/images/头像.jpg",
       "bio": "收集生活里的小意外、日常乌龙与值得记住的瞬间。"
     }
   },
